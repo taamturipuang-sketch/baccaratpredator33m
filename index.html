@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BACCARAT PREDATOR 33 M - ORIGINAL LOGIC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #05070a; color: #e2e8f0; font-family: 'Segoe UI', sans-serif; touch-action: manipulation; }
+        
+        /* Big Road: แก้ไขให้แสดงผลเริ่มต้นจากซ้ายสุดและเลื่อนตามเมื่อเต็ม */
+        .road-container {
+            display: grid;
+            grid-template-rows: repeat(6, 18px); 
+            grid-auto-columns: 18px;            
+            grid-auto-flow: column;
+            gap: 1px;
+            background-color: #1a1f2e;
+            border: 1px solid #334155;
+            width: 100%;
+            height: 115px;                      
+            overflow-x: auto;
+            overflow-y: hidden;
+            border-radius: 8px;
+            scroll-behavior: smooth;
+        }
+        .road-container::-webkit-scrollbar { display: none; }
+        .road-container { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .road-cell { width: 18px; height: 18px; background: #0f172a; display: flex; align-items: center; justify-content: center; }
+        
+        .dot { 
+            width: 15px; height: 15px; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 8px; font-weight: 900; color: white; 
+            border: 1px dashed rgba(255,255,255,0.3);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .dot-p { background: #2563eb; }
+        .dot-b { background: #dc2626; }
+
+        /* Next Prediction Chip พร้อมเอฟเฟกต์การหมุน */
+        .casino-chip {
+            width: 80px; height: 80px; border-radius: 50%;
+            border: 5px dashed rgba(255,255,255,0.2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; font-weight: 900;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            /* เพิ่ม Animation หมุนช้าๆ */
+            animation: chip-rotate 6s linear infinite;
+            perspective: 1000px;
+        }
+        
+        /* กำหนดรูปแบบการหมุนให้มีมิติ 3D */
+        @keyframes chip-rotate {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .chip-p { background: radial-gradient(circle, #3b82f6, #1d4ed8); color: white; }
+        .chip-b { background: radial-gradient(circle, #ef4444, #b91c1c); color: white; }
+        .chip-wait { background: #1e293b; color: #475569; border-style: solid; font-size: 14px; animation-duration: 10s; } /* WAIT หมุนช้ากว่าปกติ */
+
+        #lock-screen { display: none; position: fixed; inset: 0; background: #05070a; z-index: 100; flex-direction: column; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body class="p-4 flex flex-col items-center min-h-screen">
+
+    <div id="lock-screen">
+        <div class="text-center p-10 border border-yellow-900/20 bg-yellow-950/5 rounded-[40px]">
+            <h1 class="text-3xl font-black text-yellow-600 mb-2">ACCESS EXPIRED</h1>
+            <p class="text-slate-500 mb-8 uppercase tracking-[0.2em] text-[10px]">Premium Series 33M Limited</p>
+            <button onclick="location.reload()" class="bg-yellow-600 text-black px-12 py-3 rounded-full font-black shadow-lg">RESTORE ACCESS</button>
+        </div>
+    </div>
+
+    <div class="w-full max-w-sm flex justify-between items-end mb-4">
+        <div>
+            <h1 class="text-lg font-black text-white italic tracking-tighter">BACCARAT PREDATOR <span class="text-yellow-500">33 M</span></h1>
+            <p class="text-[8px] text-slate-500 font-bold tracking-[0.4em] uppercase">Algorithm Powered</p>
+        </div>
+        <div id="timer" class="text-[9px] bg-slate-900 border border-slate-800 text-yellow-500 px-3 py-1 rounded-full font-mono font-bold">--:--:--</div>
+    </div>
+
+    <div class="w-full max-w-sm bg-black/40 rounded-2xl p-1.5 mb-2 border border-slate-800/30">
+        <div id="big-road" class="road-container"></div>
+        <div class="flex justify-around items-center mt-2 py-1 bg-black/20 rounded-lg text-[10px] font-bold tracking-widest border-t border-slate-800/30">
+            <div class="text-blue-500">P: <span id="count-p">0</span></div>
+            <div class="text-red-500">B: <span id="count-b">0</span></div>
+            <div class="text-slate-400">TOTAL: <span id="count-total">0</span></div>
+        </div>
+    </div>
+
+    <div class="w-full max-w-sm flex justify-between gap-1 mb-6">
+        <script>for(let i=1; i<=6; i++) document.write(`<div id="m${i}" class="flex-1 py-2 rounded bg-slate-900 text-[10px] font-black text-center text-slate-700 border border-slate-800 transition-all uppercase">M${i}</div>`);</script>
+    </div>
+
+    <div class="mb-6 flex flex-col items-center">
+        <div id="chip-container">
+            <div id="chip-wait" class="casino-chip chip-wait">WAIT</div>
+            <div id="chip-p" class="casino-chip chip-p hidden">P</div>
+            <div id="chip-b" class="casino-chip chip-b hidden">B</div>
+        </div>
+        <div class="text-[10px] text-slate-500 uppercase tracking-widest mt-4 font-bold">33M Pattern Detection</div>
+    </div>
+
+    <div class="w-full max-w-sm grid grid-cols-2 gap-4 mb-6">
+        <button onclick="addResult('P')" class="bg-blue-600 py-2.5 rounded-2xl font-black text-xl shadow-lg active:scale-95 border-b-4 border-blue-900 shadow-blue-900/20">PLAYER</button>
+        <button onclick="addResult('B')" class="bg-red-600 py-2.5 rounded-2xl font-black text-xl shadow-lg active:scale-95 border-b-4 border-red-900 shadow-red-900/20">BANKER</button>
+        <button onclick="undo()" class="bg-slate-800 py-2 rounded-lg font-bold text-[11px] text-slate-500 uppercase">Undo</button>
+        <button onclick="resetData()" class="bg-slate-900 py-2 rounded-lg font-bold text-[11px] text-red-900/50 uppercase">Reset</button>
+    </div>
+
+    <div class="w-full max-w-sm flex-1 overflow-hidden flex flex-col border border-slate-800/50 rounded-2xl bg-slate-900/20">
+        <div class="grid grid-cols-4 bg-slate-800/30 text-[9px] font-bold py-2.5 text-center text-slate-500 uppercase">
+            <div>Round</div><div>Actual</div><div>Pred</div><div>Status</div>
+        </div>
+        <div id="history-table" class="overflow-y-auto flex-1 text-center text-xs font-mono"></div>
+    </div>
+
+    <script>
+        let history = [];
+        let tableData = [];
+        let betStep = 1;
+        let currentPred = "";
+        const TRIAL_HOURS = 72;
+
+        function initTrial() {
+            let start = localStorage.getItem('p33m_v4_final');
+            if(!start) { start = Date.now(); localStorage.setItem('p33m_v4_final', start); }
+            const updateTimer = () => {
+                const diff = (TRIAL_HOURS * 3600000) - (Date.now() - start);
+                if(diff <= 0) document.getElementById('lock-screen').style.display = 'flex';
+                else {
+                    let h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+                    document.getElementById('timer').innerText = `TRIAL: ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                    setTimeout(updateTimer, 1000);
+                }
+            };
+            updateTimer();
+        }
+
+        function addResult(res) {
+            let matchStatus = "";
+            if(currentPred !== "") {
+                if(res === currentPred) { matchStatus = "WIN"; betStep = 1; }
+                else { matchStatus = "LOSS"; betStep++; if(betStep > 6) betStep = 1; }
+            }
+            tableData.unshift({ round: history.length + 1, actual: res, pred: currentPred || "-", match: matchStatus });
+            history.push(res);
+            render();
+        }
+
+        function render() {
+            const road = document.getElementById('big-road');
+            road.innerHTML = '';
+            let columns = [[]];
+            let currentCol = 0;
+            let pCount = 0;
+            let bCount = 0;
+
+            history.forEach((res, idx) => {
+                if (res === 'P') pCount++; else bCount++;
+                if (idx > 0 && res !== history[idx-1]) { columns.push([]); currentCol++; }
+                if (columns[currentCol].length >= 6) { columns.push([]); currentCol++; }
+                columns[currentCol].push(res);
+            });
+
+            document.getElementById('count-p').innerText = pCount;
+            document.getElementById('count-b').innerText = bCount;
+            document.getElementById('count-total').innerText = history.length;
+
+            const minCols = 18;
+            const displayCols = Math.max(minCols, columns.length + 1); 
+            for(let c=0; c < displayCols; c++) {
+                for(let r=0; r < 6; r++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'road-cell';
+                    if(columns[c] && columns[c][r]) {
+                        const dot = document.createElement('div');
+                        dot.className = `dot ${columns[c][r] === 'P' ? 'dot-p' : 'dot-b'}`;
+                        dot.innerText = columns[c][r];
+                        cell.appendChild(dot);
+                    }
+                    road.appendChild(cell);
+                }
+            }
+
+            if (columns.length >= minCols) {
+                road.scrollLeft = road.scrollWidth;
+            } else {
+                road.scrollLeft = 0;
+            }
+
+            const tableBody = document.getElementById('history-table');
+            tableBody.innerHTML = '';
+            tableData.forEach(item => {
+                const row = document.createElement('div');
+                row.className = `grid grid-cols-4 py-3 border-b border-slate-800/20 ${item.match === 'WIN' ? 'text-green-400 bg-green-500/5' : (item.match === 'LOSS' ? 'text-slate-500' : '')}`;
+                row.innerHTML = `<div>#${item.round}</div><div class="${item.actual==='P'?'text-blue-500':'text-red-500'} font-black">${item.actual}</div><div class="text-slate-400">${item.pred}</div><div class="font-black italic">${item.match}</div>`;
+                tableBody.appendChild(row);
+            });
+
+            for(let i=1; i<=6; i++) document.getElementById('m'+i).className = "flex-1 py-2 rounded bg-slate-900 text-[10px] font-black text-center text-slate-700 border border-slate-800 uppercase";
+            
+            const chipW = document.getElementById('chip-wait');
+            const chipP = document.getElementById('chip-p');
+            const chipB = document.getElementById('chip-b');
+
+            if(history.length >= 25) {
+                currentPred = history.slice(-25)[0];
+                chipW.classList.add('hidden');
+                if(currentPred === 'P') { chipP.classList.remove('hidden'); chipB.classList.add('hidden'); }
+                else { chipB.classList.remove('hidden'); chipP.classList.add('hidden'); }
+                document.getElementById('m'+betStep).className = "flex-1 py-2 rounded bg-yellow-500 text-[10px] font-black text-center text-black border border-yellow-300 shadow-[0_0_15px_rgba(234,179,8,0.4)] uppercase";
+            } else {
+                currentPred = "";
+                chipW.classList.remove('hidden'); chipP.classList.add('hidden'); chipB.classList.add('hidden');
+            }
+        }
+
+        function undo() { if(history.length > 0) { history.pop(); tableData.shift(); if(betStep > 1) betStep--; render(); } }
+        function resetData() { if(confirm("RESET ALL DATA?")) { history = []; tableData = []; betStep = 1; render(); } }
+
+        initTrial();
+        render();
+    </script>
+</body>
+</html>
